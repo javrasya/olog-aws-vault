@@ -1,12 +1,12 @@
 # olog-aws-vault
 
-Use Amazon Bedrock from Pi or Claude Code in an olog workflow. This extension exports a `bedrock` harness login. The olog daemon's built-in `awsVault` provider runs `aws-vault` and refreshes the credentials. The extension doesn't start another credentials server or install anything into Pi or Claude Code.
+Use Amazon Bedrock from Pi or Claude Code in an olog workflow. This extension exports a `bedrock` harness login. The olog daemon's built-in `awsVault` provider runs `aws-vault export` and supplies temporary credentials like `aws-vault exec`. The extension doesn't start another credentials server or install anything into Pi or Claude Code.
 
 [Follow the olog setup guide](https://javrasya.github.io/olog/guides/amazon-bedrock/) for a copyable workflow config, a check that doesn't call Bedrock, and separate launch commands for Pi and Claude Code.
 
 ## Install
 
-You need an olog version with `harnessLogin` and `awsVault`, and an `aws-vault` executable on the daemon's `PATH`. Use an AWS profile limited to the required Bedrock model calls.
+You need an olog version with `credentialEnv: 'aws-vault-exec'` support in both the CLI and daemon, and an `aws-vault` executable on the daemon's `PATH`. Use an AWS profile limited to the required Bedrock model calls.
 
 ```sh
 olog extension install javrasya/olog-aws-vault
@@ -36,9 +36,13 @@ If migrating from `olog-fixture-aws-vault`, install this extension first, change
 
 ## What the login changes
 
-The selected session gets `AWS_REGION`, `AWS_CONTAINER_CREDENTIALS_FULL_URI` and `AWS_CONTAINER_AUTHORIZATION_TOKEN`. Treat the endpoint and token as credentials: the session's tools can use them too. For a sandboxed agent, olog opens the credential endpoint and the region's Bedrock runtime host, not the user's AWS files or keychain.
+The selected harness gets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_CREDENTIAL_EXPIRATION`, `AWS_VAULT`, `AWS_REGION` and `AWS_DEFAULT_REGION`. The profile must yield temporary credentials with a session token and expiry. The login supplies no container credential URL or authorization token. It needs no sandbox access to `~/.aws` or the keychain.
 
-Choose a Bedrock model in the harness separately. For Pi, use `amazon-bedrock/<model-id>` or a provider that honors AWS container credentials. For Claude Code, enable Bedrock in the harness. A separate refresh plugin, explicit access keys or an AWS profile can override the container credential chain or cause extra prompts. This extension does not disable other plugins.
+**The session’s tools can inherit the keys.** A copied snapshot remains usable until expiry. Limit the role to model calls, and do not print the environment.
+
+With a live Pi adapter, olog renews the credentials in the running process. Existing children and clients that cached credentials keep their old copy. Claude Code and other launch-only sessions need a fresh launch after expiry. Choose the Bedrock model separately; this extension neither registers Pi providers nor disables independent refresh plugins.
+
+Upgrade olog first and restart its daemon when no runs are live. After updating the extension, verify that `olog describe <workflow>` shows `temporary AWS keys in session environment` and start a new run. Existing runs retain their pinned login.
 
 ## Development
 
