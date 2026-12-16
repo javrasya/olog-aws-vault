@@ -2,6 +2,8 @@
 
 Use Amazon Bedrock from Pi or Claude Code in an olog workflow. This extension exports a `bedrock` harness login. The olog daemon's built-in `awsVault` provider runs `aws-vault` and refreshes the credentials. The extension doesn't start another credentials server or install anything into Pi or Claude Code.
 
+[Follow the olog setup guide](https://javrasya.github.io/olog/guides/amazon-bedrock/) for a copyable workflow config, a check that doesn't call Bedrock, and separate launch commands for Pi and Claude Code.
+
 ## Install
 
 You need an olog version with `harnessLogin` and `awsVault`, and an `aws-vault` executable on the daemon's `PATH`. Use an AWS profile limited to the required Bedrock model calls.
