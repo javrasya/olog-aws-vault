@@ -1,7 +1,7 @@
 import { harnessLogin } from '@olog/sdk'
 
 function runtimeHost(region: string) {
-  if (typeof region !== 'string' || !/^[a-z]{2}(?:-[a-z]+)+-\d+$/.test(region)) {
+  if (typeof region !== 'string' || !/^[a-z]{2}-(?:gov-)?[a-z]+-\d+$/.test(region)) {
     throw new Error('bedrock: expected an AWS region such as eu-north-1')
   }
   const domain = region.startsWith('cn-') ? 'amazonaws.com.cn' : 'amazonaws.com'
