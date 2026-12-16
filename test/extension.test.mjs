@@ -38,7 +38,8 @@ test('install the extension and type-check a Bedrock workflow config without con
     listed = olog('extension', 'ls')
   }
   assert.match(listed, /^olog-aws-vault\s+running\b/m)
-  assert.match(listed, /^\s+login bedrock\s+claude-code, pi\s+AWS_CONTAINER_CREDENTIALS_FULL_URI, AWS_CONTAINER_AUTHORIZATION_TOKEN/m)
+  assert.match(listed, /^\s+login bedrock\s+claude-code, pi\s+AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN, AWS_CREDENTIAL_EXPIRATION/m)
+  assert.doesNotMatch(listed, /AWS_CONTAINER_/)
   assert.doesNotMatch(listed, /^\s+provider /m)
 
   olog('workspace', 'register')
@@ -61,6 +62,7 @@ export default config('example').harnessLogin(Agent.all(), ${login}({
 `
     writeFileSync(join(configDir, 'config.ts'), config)
     const description = olog('describe', './workflow.ts')
+    assert.match(description, /temporary AWS keys in session environment/)
     assert.match(description, /Agent\.all\(\).*bedrock\(region: eu-north-1\).*awsVault\(profile: models\)/)
     writeFileSync(join(configDir, 'config.ts'), config.replace('eu-north-1', 'invalid.example'))
     assert.throws(() => olog('describe', './workflow.ts'), /expected an AWS region/)

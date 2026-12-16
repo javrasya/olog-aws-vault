@@ -9,12 +9,9 @@ function runtimeHost(region: string) {
 }
 
 export const bedrock = harnessLogin<{ region: string }>('bedrock', {
-  describe: 'Use Amazon Bedrock with credentials served by olog’s awsVault provider.',
+  describe: 'Use Amazon Bedrock with temporary aws-vault credentials in the session environment.',
   harnesses: ['claude-code', 'pi'],
-  credentialEnv: {
-    AWS_CONTAINER_CREDENTIALS_FULL_URI: 'uri',
-    AWS_CONTAINER_AUTHORIZATION_TOKEN: 'authorizationToken',
-  },
+  credentialEnv: 'aws-vault-exec',
   hosts: ({ region }) => [runtimeHost(region)],
   env: ({ region }) => ({ AWS_REGION: region }),
 })
