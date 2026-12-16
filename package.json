@@ -1,0 +1,17 @@
+{
+  "name": "olog-aws-vault",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Amazon Bedrock harness login for olog using its built-in awsVault provider.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:javrasya/olog-aws-vault",
+  "scripts": {
+    "test": "node --test test/extension.test.mjs"
+  },
+  "olog": {
+    "protocol": 1,
+    "extension": "./index.mjs",
+    "exports": "./logins.ts"
+  }
+}
